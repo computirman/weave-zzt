@@ -246,11 +246,15 @@ procedure ElementBearTick(statId: integer);
 
 		Movement:
 			with Board.Tiles[X + deltaX][Y + deltaY] do begin
-				if XDat.EDefs[Enm(Element)].Walkable then begin
-					MoveStat(statId, X + deltaX, Y + deltaY);
-				end else if (Element = E_PLAYER) or (Element = E_BREAKABLE) then begin
-					BoardAttack(statId, X + deltaX, Y + deltaY)
-				end;
+				if XDat.EDefs[Enm(Element)].Walkable then
+					MoveStat(statId, X + deltaX, Y + deltaY)
+				else if (Element = E_PLAYER)
+					or (
+						XDat.EDefs[Enm(Element)].CanShoot
+						and not XDat.EDefs[Enm(Element)].Pushable
+					)
+				then
+					BoardAttack(statId, X + deltaX, Y + deltaY);
 			end;
 
 		end;
@@ -791,9 +795,13 @@ procedure ElementStarTick(statId: integer);
 				if (P2 mod 2) = 0 then begin
 					CalcDirectionSeek(X, Y, StepX, StepY);
 					with Board.Tiles[X + StepX][Y + StepY] do begin
-						if (Element = E_PLAYER) or (Element = E_BREAKABLE) then begin
-							BoardAttack(statId, X + StepX, Y + StepY);
-						end else begin
+						if (Element = E_PLAYER)
+							or (
+								XDat.EDefs[Enm(Element)].CanShoot
+								and not XDat.EDefs[Enm(Element)].Pushable
+							)
+						then BoardAttack(statId, X + StepX, Y + StepY)
+						else begin
 							if not XDat.EDefs[Enm(Element)].Walkable then
 								ElementPushablePush(X + StepX, Y + StepY, StepX, StepY);
 
@@ -839,8 +847,9 @@ procedure ElementSlimeTick(statId: integer);
 		color: byte;
 	begin
 		with Board.Stats[statId] do begin
+			if P3 = 0 then P3 := E_BREAKABLE;
 			if P1 < P2 then
-				P1 := P1 + 1
+				Inc(P1)
 			else begin
 				color := Board.Tiles[X][Y].Color;
 				P1 := 0;
@@ -853,12 +862,14 @@ procedure ElementSlimeTick(statId: integer);
 						if changedTiles = 0 then begin
 							MoveStat(statId, startX + NeighborDeltaX[dir], startY + NeighborDeltaY[dir]);
 							Board.Tiles[startX][startY].Color := color;
-							Board.Tiles[startX][startY].Element := E_BREAKABLE;
+							Board.Tiles[startX][startY].Element := P3;
 							BoardDrawTile(startX, startY);
 						end else begin
 							AddStat(startX + NeighborDeltaX[dir], startY + NeighborDeltaY[dir], E_SLIME, color,
 								XDat.EDefs[E_SLIME].Cycle, StatTemplateDefault);
+							Board.Stats[Board.StatCount].Cycle := Cycle;
 							Board.Stats[Board.StatCount].P2 := P2;
+							Board.Stats[Board.StatCount].P3 := P3;
 						end;
 
 						changedTiles := changedTiles + 1;
@@ -867,7 +878,7 @@ procedure ElementSlimeTick(statId: integer);
 
 				if changedTiles = 0 then begin
 					RemoveStat(statId);
-					Board.Tiles[startX][startY].Element := E_BREAKABLE;
+					Board.Tiles[startX][startY].Element := P3;
 					Board.Tiles[startX][startY].Color := color;
 					BoardDrawTile(startX, startY);
 				end;
@@ -877,11 +888,13 @@ procedure ElementSlimeTick(statId: integer);
 
 procedure ElementSlimeTouch(x, y: integer; sourceStatId: integer; var deltaX, deltaY: integer);
 	var
-		color: integer;
+		iStat, i3, color: integer;
 	begin
 		color := Board.Tiles[x][y].Color;
-		DamageStat(GetStatIdAt(x, y));
-		Board.Tiles[x][y].Element := E_BREAKABLE;
+		iStat := GetStatIdAt(x, y);
+		i3 := Board.Stats[iStat].P3;
+		DamageStat(iStat);
+		Board.Tiles[x][y].Element := i3;
 		Board.Tiles[x][y].Color := color;
 		BoardDrawTile(x, y);
 	end;
@@ -935,7 +948,11 @@ procedure ElementBlinkWallTick(statId: integer);
 				if ((X + StepX) = ix) and ((Y + StepY) = iy) then begin
 					hitBoundary := false;
 					repeat
-						if (Board.Tiles[ix][iy].Element <> E_EMPTY) and (XDat.EDefs[Enm(Board.Tiles[ix][iy].Element)].CanShoot) then
+						if (
+							(Board.Tiles[ix][iy].Element <> E_PLAYER) and
+							XDat.EDefs[Enm(Board.Tiles[ix][iy].Element)].CanShoot and
+							XDat.EDefs[Enm(Board.Tiles[ix][iy].Element)].Pushable
+						) then
 							BoardDamageTile(ix, iy);
 
 						if Board.Tiles[ix][iy].Element = E_PLAYER then begin
@@ -1014,6 +1031,7 @@ procedure ElementPushablePush(x, y: integer; deltaX, deltaY: integer);
 
 					if not XDat.EDefs[Enm(Board.Tiles[x + deltaX][y + deltaY].Element)].Walkable
 						and XDat.EDefs[Enm(Board.Tiles[x + deltaX][y + deltaY].Element)].CanShoot
+						and XDat.EDefs[Enm(Board.Tiles[x + deltaX][y + deltaY].Element)].Pushable
 						and (Board.Tiles[x + deltaX][y + deltaY].Element <> E_PLAYER) then
 					begin
 						BoardDamageTile(x + deltaX, y + deltaY);
@@ -1322,7 +1340,7 @@ procedure ElementTorchTouch(x, y: integer; sourceStatId: integer; var deltaX, de
 procedure ElementInvisibleTouch(x, y: integer; sourceStatId: integer; var deltaX, deltaY: integer);
 	begin
 		with Board.Tiles[x][y] do begin
-			Element := XDat.EDefs[E_INVISIBLE].P1;
+			Element := XDat.EDefs[E_INVISIBLE].P3;
 			BoardDrawTile(x, y);
 
 			SoundQueue(3, SoundParse(XDat.Configs[32])); {Invisible wall touch}
@@ -1835,8 +1853,14 @@ procedure ElementCloneTick(statId: integer);
 
 procedure ElementPlayerTick(statId: integer);
 	begin
-		PMouseX := RMouseX;
-		PMouseY := RMouseY;
+		if (RMouseX <> PMouseX) or (RMouseY <> PMouseY) then begin
+			if (XDat.EDefs[3].Character <> ' ') and (XDat.EDefs[3].Character <> #0) then
+				BoardDrawTile(PMouseX, PMouseY);
+			PMouseX := RMouseX;
+			PMouseY := RMouseY;
+		end;
+		if (XDat.EDefs[3].Character <> ' ') and (XDat.EDefs[3].Character <> #0) then
+			VideoWriteText(PMouseX - 1, PMouseY - 1, XDat.EDefs[3].Color, XDat.EDefs[3].Character);
 		if (RMouseButL <> PMouseButL) then begin
 			PMouseButL := RMouseButL;
 			if RMouseButL then
@@ -2126,7 +2150,7 @@ procedure InitXDatEDefs;
 		XDat.EDefs[28].Character := ' ';
 		XDat.EDefs[28].TouchProc := ElementInvisibleTouch;
 		XDat.EDefs[28].Name := 'INVISIBLE';
-		XDat.EDefs[28].P1 := 22;
+		XDat.EDefs[28].P3 := E_NORMAL;
 
 		XDat.EDefs[29].Character := #206;
 		XDat.EDefs[29].Cycle := 1;
@@ -2185,6 +2209,7 @@ procedure InitXDatEDefs;
 		XDat.EDefs[37].Cycle := 3;
 		XDat.EDefs[37].TickProc := ElementSlimeTick;
 		XDat.EDefs[37].TouchProc := ElementSlimeTouch;
+		XDat.EDefs[37].P3 := E_BREAKABLE;
 		XDat.EDefs[37].Name := 'SLIME';
 
 		XDat.EDefs[38].Character := '^';
@@ -2234,6 +2259,7 @@ procedure InitXDatEDefs;
 		XDat.EDefs[44].Cycle := 2;
 		XDat.EDefs[44].ScoreValue := 1;
 		XDat.EDefs[44].CanShoot := true;
+		XDat.EDefs[44].Pushable := true;
 		XDat.EDefs[44].TickProc := ElementCentipedeHeadTick;
 		XDat.EDefs[44].TouchProc := ElementDamagingTouch;
 		XDat.EDefs[44].Name := 'HEAD';
@@ -2242,6 +2268,7 @@ procedure InitXDatEDefs;
 		XDat.EDefs[45].Cycle := 2;
 		XDat.EDefs[45].ScoreValue := 3;
 		XDat.EDefs[45].CanShoot := true;
+		XDat.EDefs[44].Pushable := true;
 		XDat.EDefs[45].TickProc := ElementCentipedeSegmentTick;
 		XDat.EDefs[45].TouchProc := ElementDamagingTouch;
 		XDat.EDefs[45].Name := 'SEGMENT';
