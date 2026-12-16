@@ -32,8 +32,8 @@ unit GameVars;
 interface
 	uses ExtMem;
 	const
-		ZZT_VERSION = '4.1.1';
-		FOOTER_VERSION = 4101;
+		ZZT_VERSION = '4.1.2';
+		FOOTER_VERSION = 4102;
 		MAX_STAT = 254;
 		TSTAT_OFFSET = 33;
 		MAX_ELEMENT = 53;
