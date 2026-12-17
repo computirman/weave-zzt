@@ -843,11 +843,11 @@ procedure ElementEnergizerTouch(x, y: integer; sourceStatId: integer; var deltaX
 procedure ElementSlimeTick(statId: integer);
 	var
 		dir, changedTiles: integer;
-		startX, startY: integer;
+		startX, startY, i3: integer;
 		color: byte;
 	begin
 		with Board.Stats[statId] do begin
-			if P3 = 0 then P3 := E_BREAKABLE;
+			if P3 = 0 then P3 := XDat.EDefs[E_SLIME].P3;
 			if P1 < P2 then
 				Inc(P1)
 			else begin
@@ -877,8 +877,9 @@ procedure ElementSlimeTick(statId: integer);
 				end;
 
 				if changedTiles = 0 then begin
+					i3 := P3;
 					RemoveStat(statId);
-					Board.Tiles[startX][startY].Element := P3;
+					Board.Tiles[startX][startY].Element := i3;
 					Board.Tiles[startX][startY].Color := color;
 					BoardDrawTile(startX, startY);
 				end;

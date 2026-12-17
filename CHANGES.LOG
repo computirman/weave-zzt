@@ -6,7 +6,7 @@
  * Updated: the P3 value of invisibles are used to determine the element they become when touched, to match all other elements with this behavior.
  * Experiment: the P3 value of slimes are used to determine the element they become when they cease to be slime, matching all other elements with this behavior.
     - Note: this behavior is inherited to the slime's children.
-    - Note: this value cannot be set to E_EMPTY.
+    - Note: if this value is set to E_EMPTY, it will pass through the default value in the element table.
  * Experiment: the monitor.char element attribute, when modified, spawns an active mouse cursor on screen. Clearing the attribute causes the cursor to vanish.
 
 9/24/2026: Weave 4.1.1

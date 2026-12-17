@@ -1072,8 +1072,12 @@ Below is a list of the elements in the element table, and any attributes they us
 
  * Element 3: Monitor
     - Attributes used: fg, bg, char, cycle
-    - "Monitor" is the element used to capture user input on the title screen. It is placed on the player's location, but is only visible when placed in-game.
+    - "Monitor" is the element used to capture user input on the title screen.
+        - It is placed on the player's location, but only visible when placed in-game or as part of mouse positioning (see below)
     - Set Cycle to -1 to allow "#PUT <dir> [color] MONITOR" to put statless monitors by default.
+    - Set CHAR to any value other than 0 or 32 to spawn a cursor at the current MouseX and MouseY position.
+        - This cursor does not interact with the board.
+        - Use `#clear monitor.char` or set the value to 32 to make the cursor disappear.
 
  * Element 4: Player
     - Attributes used: fg, bg, char
@@ -1130,7 +1134,8 @@ Below is a list of the elements in the element table, and any attributes they us
     - Modify "key.snd.fail" to change the sound played when attempting to collect a key that cannot be collected.
 
  * Element 9: Door
-    - Attributes used: fg, bg, char, P3
+    - Attributes used: fg, bg, char, P2, P3
+    - To help distinguish doors from one another by something other than color, the P2 value is an "offset" that modifies which character represents the door.
     - The P3 value is the element# that doors turn into when opened. Default is 0 (Empty).
     - Modify "door.msg.touch1" and "door.msg.touch2" to change the message displayed when opening a door.
     - Modify "door.snd.touch" to change the sound played when a door is opened.
@@ -1149,8 +1154,11 @@ Below is a list of the elements in the element table, and any attributes they us
     - To always #PUT passages that are statless (they will all go to the boardId set in P3) set the cycle to -1.
 
  * Element 12: Duplicator
-    - Attributes used: none
+    - Attributes used: P1, P2
     - Modify "duplicator.snd" and "dupeblocked.snd" to change the sound effects associated with duplicators.
+    - Adjusting the P1 value will change the initial duplication phase of newly-created duplicators. (0-5)
+    - Adjusting the P2 value will change the speed of newly-created duplicators. (0-8) 
+       - Every time a duplicator ticks, it sets its cycle value to 3 ? (9 ? P2).
 
  * Element 13: Bomb
     - Attributes used: fg, bg, char, cycle, P1, P3
@@ -1188,7 +1196,7 @@ Below is a list of the elements in the element table, and any attributes they us
     - P3 identifies whether objects using #SHOOT produce creature bullets, and so can't kill creatures. Default is True. If set to False, objects using #SHOOT produce player bullets instead.
     - Modify "playershoot.snd" and "objectshoot.snd" to change the sound effects played when a player and object shoot a bullet, respectively.
     - Modify "statdeath.snd" to change the sound played when an element with stats is destroyed by a bullet or other destructive action.
-    - Set Cycle to -1 to allow "#PUT <dir> [color] BULLET" to put statless monitors by default.
+    - Set Cycle to -1 to allow "#PUT <dir> [color] BULLET" to put statless bullets by default.
 
  * Element 19: Water
     - Attributes used: char, canput, seedark
@@ -1224,8 +1232,8 @@ Below is a list of the elements in the element table, and any attributes they us
     - Modify "fake.msg.touch" to change the message displayed when a player first steps onto a fake.
 
  * Element 28: INVISIBLE
-    - Attributes used: char, canshoot, seedark, P1
-    - P1 is the element # an invisible turns into when touched. Default is 22 (Normal)
+    - Attributes used: char, canshoot, seedark, P3
+    - P3 is the element # an invisible turns into when touched. Default is 22 (Normal)
     - Modify "invisible.msg.touch" and "invisible.snd.touch" to change the message and sound effect associated with touching an invisible wall.
 
  * Element 29: BLINKWALL
@@ -1266,9 +1274,12 @@ Below is a list of the elements in the element table, and any attributes they us
     - Set "other.friendlyfire" to False to disable object-to-object friendly fire (Object bullets no longer invoke the :SHOT label). Default is True.
     - Increase "other.maxoop" to raise the limit on lines of ZZT-OOP an object can execute per tick. Default is 33.
 
- * Element 37: SLIME, p2
+ * Element 37: SLIME, p2, p3
     - Attributes used: fg, bg, char
-    - Modify P2 to set default Speed 0-8 (0 = fast, 8 = slow)
+    - P2 sets the replication delay 0-8 (0 = no delay, 8 = long delay)
+    - P3 is the element # a slime turns into when it spreads or is touched. Default is E_BREAKABLE (23).
+    - If the P3 value for a given slime is set to EMPTY (0) it will pass through the value in the element table.
+       - This value can be set in the .CFG, or by using a `#set breakable.p3 <#>` command.
 
  * Element 38: SHARK
     - Attributes used: fg, bg, char, P1, canshoot, cycle
