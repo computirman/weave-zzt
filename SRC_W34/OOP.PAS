@@ -797,14 +797,16 @@ begin
     if wordPos <> 0 then begin
         if isNumeric then
             Val(s, OopValue, code)
-        else if s = 'RANDOM' then begin
+        else if (s = 'RANDOM') or (s = 'MID') then begin
             OopReadValue(statId, position);
             if OopValue <> -32767 then begin
                 ix := OopValue;
                 OopReadValue(statId, position);
                 if OopValue <> -32767 then begin
                     iy := OopValue;
-                    if ix > iy then
+					if s = 'MID' then
+						OopValue := ((ix + iy) shr 1) + Random(((ix + iy) AND $01) + 1)
+					else if ix > iy then
                         OopValue := Random((ix - iy) + 1) + iy
                     else if iy > ix then
                         OopValue := Random((iy - ix) + 1) + ix

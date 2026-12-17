@@ -37,6 +37,7 @@ interface
 			{ Copied to scheduled updates in CounterWriteValue }
 			UpdateBoard: boolean;
 			UpdateTheme: boolean;
+			UpdateTextBox: boolean;
 		end;
 		cInteger = ^integer;
 		cShortint = ^shortint;
@@ -50,7 +51,7 @@ interface
 	procedure ScheduledUpdatesApply;
 
 implementation
-uses GameVars, Elements, Game;
+uses GameVars, Elements, TxtWind, Game;
 
 function ElementRead(var c: TCounter): integer;
 	var
@@ -106,6 +107,7 @@ function CounterFromWord(var c: TCounter; statId: integer; s: string): boolean;
 
 		c.UpdateBoard := false;
 		c.UpdateTheme := false;
+		c.UpdateTextBox := false;
 		c.Entry := s;
 		c.CType := TCInteger;
 		sfound := true;
@@ -479,7 +481,17 @@ function CounterFromWord(var c: TCounter; statId: integer; s: string): boolean;
 						else if s = 'THEME.BG.ALT2' then c.Pointer := @XDat.Params[18]
 						else if s = 'THEME.FG.SPECIAL' then c.Pointer := @XDat.Params[19]
 						else if s = 'THEME.BLINKING' then c.Pointer := @XDat.Params[20]
-						else sfound := false;
+						else if s[7] <> 'T' then sfound := false
+						else begin							
+							c.UpdateTextBox := true;
+							case s[11] of
+								'X': c.Pointer := @XDat.Params[27];
+								'Y': c.Pointer := @XDat.Params[28];
+								'W': c.Pointer := @XDat.Params[29];
+								'H': c.Pointer := @XDat.Params[30];
+								'S': c.Pointer := @XDat.Params[31];
+							else sfound := false end;
+						end;
 					end;
 				end else
 					sfound := false;
@@ -558,6 +570,7 @@ function CounterWriteValue(var c: TCounter): boolean;
 		{ Copy counter update requests to scheduled updates }
 		scheduledUpdates.UpdateBoard := scheduledUpdates.UpdateBoard or c.UpdateBoard;
 		scheduledUpdates.UpdateTheme := scheduledUpdates.UpdateTheme or c.UpdateTheme;
+		scheduledUpdates.UpdateTextbox := scheduledUpdates.UpdateTextbox or c.UpdateTextbox;
 
 		if c.CType = TCByte then
 			cByte(c.Pointer)^ := c.Value
@@ -588,11 +601,14 @@ procedure ScheduledUpdatesApply;
 			GameUpdateSidebar;
 			if XDat.HasCustomSidebar then GameDrawCustomSidebar;
 		end;
+		if scheduledUpdates.UpdateTextBox then
+			TextWindowInit;
 		if scheduledUpdates.UpdateBoard then
 			TransitionDrawToBoard;
 		scheduledUpdates.UpdateTheme := false;
 		scheduledUpdates.UpdateSidebar := false;
 		scheduledUpdates.UpdateBoard := false;
+		scheduledUpdates.UpdateTextBox := false;
 	end;
 
 end.

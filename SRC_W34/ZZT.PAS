@@ -171,7 +171,6 @@ begin
 	if VideoInstall(VIDEO_MODE_80X25, nil, 0, 1) then begin end;
 
 	if not GameTitleExitRequested or ForceQuit then begin
-		TextWindowInit;
 		GetMem(IoTmpBuf, IoTmpBufSize);
 		GetMem(ObjTmpBuf, LOAD_OBJ_LENGTH);
 		GetMem(PathTmpBuf, BOARD_TILE_COUNT);
@@ -188,6 +187,7 @@ begin
 		DebugEnabled := false;
 		SavedGameFileName := 'SAVED';
 		WorldCreate;
+		TextWindowInit;
 
 		GameTitleLoop;
 

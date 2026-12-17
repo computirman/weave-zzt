@@ -152,8 +152,8 @@ procedure TextWindowInitState(var state: TTextWindowState);
 
 procedure TextWindowDrawTitle(color: integer; title: TTextWindowLine);
 	begin
-		VideoWriteText(TextWindowX + 2, TextWindowY + 1, color, TextWindowStrInnerEmpty);
-		VideoWriteText(TextWindowX + ((TextWindowWidth - Length(title)) div 2), TextWindowY + 1, color, title);
+		VideoWriteText(XDat.Params[27] + 2, XDat.Params[28] + 1, color, TextWindowStrInnerEmpty);
+		VideoWriteText(XDat.Params[27] + ((XDat.Params[29] - Length(title)) div 2), XDat.Params[28] + 1, color, title);
 	end;
 
 function AsColor(fg, bg: integer): byte;
@@ -165,25 +165,33 @@ procedure TextWindowDrawOpen(var state: TTextWindowState);
 	var
 		ix, iy: integer;
 	begin
-		with state do begin
-			for iy := 1 to (TextWindowHeight + 1) do
-				VideoMove(TextWindowX, iy + TextWindowY - 1, TextWindowWidth, @ScreenCopy[iy], false);
+		if XDat.Params[31] <= 0 then begin
+			with state do begin
+				for iy := 1 to (XDat.Params[30] + 1) do
+					VideoMove(XDat.Params[27], iy + XDat.Params[28] - 1, XDat.Params[29], @ScreenCopy[iy], false);
 
-			for iy := (TextWindowHeight div 2) downto 0 do begin
-				VideoWriteText(TextWindowX, TextWindowY + iy + 1,
-					AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrText);
-				VideoWriteText(TextWindowX, TextWindowY + TextWindowHeight - iy - 1,
-					AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrText);
-				VideoWriteText(TextWindowX, TextWindowY + iy,
-					AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrTop);
-				VideoWriteText(TextWindowX, TextWindowY + TextWindowHeight - iy,
-					AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrBottom);
-				Delay(9);
+				for iy := (XDat.Params[30] div 2) downto 0 do begin
+					VideoWriteText(XDat.Params[27], XDat.Params[28] + iy + 1,
+						AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrText);
+					VideoWriteText(XDat.Params[27], XDat.Params[28] + XDat.Params[30] - iy - 1,
+						AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrText);
+					VideoWriteText(XDat.Params[27], XDat.Params[28] + iy,
+						AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrTop);
+					VideoWriteText(XDat.Params[27], XDat.Params[28] + XDat.Params[30] - iy,
+						AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrBottom);
+					Delay(9);
+				end;
+
+				TextWindowDrawTitle(AsColor(XDat.Params[THEME_START + 2],
+					XDat.Params[THEME_START]), Title);
+				VideoWriteText(XDat.Params[27], XDat.Params[28] + 2, AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrSep);
 			end;
-
-			VideoWriteText(TextWindowX, TextWindowY + 2, AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrSep);
-			TextWindowDrawTitle(AsColor(XDat.Params[THEME_START + 2],
-				XDat.Params[THEME_START]), Title);
+		end else begin
+			state.LinePos := (XDat.Params[30] div 2) + 1;
+			VideoWriteText(XDat.Params[27] - 1, XDat.Params[28] - 1,
+				AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrTop);
+			VideoWriteText(XDat.Params[27] - 1, XDat.Params[28] + XDat.Params[30],
+				AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrBottom);
 		end;
 	end;
 
@@ -191,79 +199,145 @@ procedure TextWindowDrawClose(var state: TTextWindowState);
 	var
 		ix, iy: integer;
 	begin
-		with state do begin
-			for iy := 0 to (TextWindowHeight div 2) do begin
-				VideoWriteText(TextWindowX, TextWindowY + iy,
-					AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrTop);
-				VideoWriteText(TextWindowX, TextWindowY + TextWindowHeight - iy,
-					AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrBottom);
-				Delay(8);
-				VideoMove(TextWindowX, TextWindowY + iy, TextWindowWidth,
-					@ScreenCopy[iy + 1], true);
-				VideoMove(TextWindowX, TextWindowY + TextWindowHeight - iy, TextWindowWidth,
-					@ScreenCopy[(TextWindowHeight - iy) + 1], true);
+		if XDat.Params[31] <= 0 then begin
+			with state do begin
+				for iy := 0 to (XDat.Params[30] div 2) do begin
+					VideoWriteText(XDat.Params[27], XDat.Params[28] + iy,
+						AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrTop);
+					VideoWriteText(XDat.Params[27], XDat.Params[28] + XDat.Params[30] - iy,
+						AsColor(XDat.Params[THEME_START + 1],0), TextWindowStrBottom);
+					Delay(8);
+					VideoMove(XDat.Params[27], XDat.Params[28] + iy, XDat.Params[29],
+						@ScreenCopy[iy + 1], true);
+					VideoMove(XDat.Params[27], XDat.Params[28] + XDat.Params[30] - iy, XDat.Params[29],
+						@ScreenCopy[(XDat.Params[30] - iy) + 1], true);
+				end;
 			end;
+		end else begin
+			scheduledUpdates.UpdateTheme := true;
+			scheduledUpdates.UpdateSidebar := true;
+			scheduledUpdates.UpdateBoard := true;
 		end;
 	end;
 
 procedure TextWindowDrawLine(var state: TTextWindowState; lpos: integer; withoutFormatting, viewingFile: boolean);
 	var
+	    pp: char;
 		lineY: integer;
-		textOffset, textColor, textX: integer;
+		textOffset, textColor, textX,
+		StyleXOff, StyleFG, StyleBG, StyleSp, StyleLJ, StyleRJ,
+		StyleXDraw, StyleXCen, StyleYOff: integer;
 	begin
+		if XDat.Params[31] <= 0 then begin
+			StyleXOff := XDat.Params[27] + 2;
+			StyleXDraw := StyleXOff + 2;
+			StyleXCen := 7;
+			StyleLJ := 2;
+			StyleRJ := 0;
+			StyleYOff := XDat.Params[28];
+			StyleSP := XDat.Params[THEME_START + 6];
+			StyleFG := XDat.Params[THEME_START + 2];
+			StyleBG := XDat.Params[THEME_START];			
+		end else begin
+			StyleXOff := XDat.Params[27] - 1;
+			StyleXDraw := StyleXOff + 1;
+			StyleXCen := -1;
+			StyleLJ := 3;
+			StyleRJ := -1;
+			StyleYOff := XDat.Params[28] - 1;
+			StyleSP := 15;
+			StyleFG := 15;
+			StyleBG := 0;
+		end;
+
 		with state do begin
-			lineY := ((TextWindowY + lpos) - LinePos) + (TextWindowHeight div 2) + 1;
+			lineY := ((StyleYOff + lpos) - LinePos) + (XDat.Params[30] div 2) + 1;
 			if lpos = LinePos then
-				VideoWriteText(TextWindowX + 2, lineY,
-					AsColor(XDat.Params[THEME_START + 6],
-						XDat.Params[THEME_START]), TextWindowStrInnerArrows)
+				VideoWriteText(StyleXOff, lineY,
+					AsColor(StyleSP,
+						StyleBG), TextWindowStrInnerArrows)
 			else
-				VideoWriteText(TextWindowX + 2, lineY,
-					AsColor(XDat.Params[THEME_START + 2],
-						XDat.Params[THEME_START]), TextWindowStrInnerEmpty);
+				VideoWriteText(StyleXOff, lineY,
+					AsColor(StyleFG,
+						StyleBG), TextWindowStrInnerEmpty);
 			if (lpos > 0) and (lpos <= LineCount) then begin
 				if withoutFormatting then begin
-					VideoWriteText(TextWindowX + 4, lineY,
-						AsColor(XDat.Params[THEME_START + 2],
-							XDat.Params[THEME_START]), Lines[lpos]^);
+					VideoWriteText(StyleXDraw, lineY,
+						AsColor(StyleFG,
+							StyleBG), Lines[lpos]^);
 				end else begin
 					textOffset := 1;
 					textColor := AsColor(XDat.Params[THEME_START + 2],
-						XDat.Params[THEME_START]);
-					textX := TextWindowX + 4;
+						StyleBG);
+					textX := StyleXDraw;
 					if Length(state.Lines[lpos]^) > 0 then begin
 						case state.Lines[lpos]^[1] of
 							'!': begin
 								textOffset := Pos(';', Lines[lpos]^) + 1;
 								VideoWriteText(textX + 2, lineY,
 									AsColor(XDat.Params[THEME_START + 6],
-										XDat.Params[THEME_START]), #16);
+										StyleBG), #16);
 								textX := textX + 5;
 								textColor := AsColor(XDat.Params[THEME_START + 1],
-									XDat.Params[THEME_START]);
+									StyleBG);
 							end;
 							':': begin
 								textOffset := Pos(';', Lines[lpos]^) + 1;
 								textColor := AsColor(XDat.Params[THEME_START + 1],
-									XDat.Params[THEME_START]);
+									StyleBG);
 							end;
 							'$': begin
 								textOffset := 2;
 								textColor := AsColor(XDat.Params[THEME_START + 1],
-									XDat.Params[THEME_START]);
-								textX := (textX - 4) + ((TextWindowWidth - Length(Lines[lpos]^)) div 2);
+									StyleBG);
+								Inc(textX, (XDat.Params[29] - (Length(state.Lines[lpos]^) + StyleXCen)) div 2);
 							end;
 							'@': begin
 								textColor := AsColor(XDat.Params[THEME_START + 4],
-									XDat.Params[THEME_START]);
+									StyleBG);
+							end;
+							#212: begin
+								textOffset := 4;
+								if Ord(state.Lines[lpos]^[3]) < 64 then
+									pp := Chr(Ord(state.Lines[lpos]^[3]))
+								else
+									pp := state.Lines[lpos]^[3];
+								VideoWriteText(textX + StyleLJ - 3, lineY, Ord(state.Lines[lpos]^[2]), pp);
+								textColor := AsColor(Ord(state.Lines[lpos]^[2]) and $0F, StyleBG);
+								VideoWriteText(textX + StyleLJ - 2, lineY, textColor, ': ');
+								Inc(textX, StyleLJ);
+							end;
+							#213: begin
+								textOffset := 3;
+								textColor := AsColor(Ord(state.Lines[lpos]^[2]) and $0F, StyleBG);
+								Inc(textX, StyleLJ);
+							end;
+							#214: begin
+								textOffset := 4;
+								if Ord(state.Lines[lpos]^[3]) < 64 then
+									pp := Chr(Ord(state.Lines[lpos]^[3]))
+								else
+									pp := state.Lines[lpos]^[3];
+								Inc(textX, XDat.Params[29] - StyleXCen - 2 + StyleRJ);
+								VideoWriteText(textX, lineY, Ord(state.Lines[lpos]^[2]), pp);
+								textColor := AsColor(Ord(state.Lines[lpos]^[2]) and $0F, 
+									StyleBG);								
+								VideoWriteText(textX - 1, lineY, textColor, ':');
+								Dec(textX, Length(Lines[lpos]^) - 1);
+							end;
+							#215: begin
+								textOffset := 3;
+								Inc(textX, XDat.Params[29] - Length(Lines[lpos]^) - StyleXCen - 2 + StyleRJ);
+								textColor := AsColor(Ord(state.Lines[lpos]^[2]) and $0F, 
+									StyleBG);
 							end;
 							#255: begin
 								textOffset := 3;
 								VideoWriteText(textX - 1, lineY,
 									AsColor(XDat.Params[THEME_START + 3],
-										XDat.Params[THEME_START]), state.Lines[lpos]^[2]);
+										StyleBG), state.Lines[lpos]^[2]);
 								textColor := AsColor(XDat.Params[THEME_START + 6], 
-									XDat.Params[THEME_START]);
+									StyleBG);
 							end;
 						end;
 					end;
@@ -273,15 +347,15 @@ procedure TextWindowDrawLine(var state: TTextWindowState; lpos: integer; without
 					end;
 				end;
 			end else if (lpos = 0) or (lpos = (state.LineCount + 1)) then begin
-				VideoWriteText(TextWindowX + 2, lineY, AsColor(XDat.Params[THEME_START + 2],
-					XDat.Params[THEME_START]), TextWindowStrInnerSep);
+				VideoWriteText(StyleXOff, lineY, AsColor(StyleFG,
+					StyleBG), TextWindowStrInnerSep);
 			end else if (lpos = -4) and viewingFile then begin
-				VideoWriteText(TextWindowX + 2, lineY,
+				VideoWriteText(StyleXOff, lineY,
 					AsColor(XDat.Params[THEME_START + 6],
-						XDat.Params[THEME_START]), '   Use            to view text,');
-				VideoWriteText(TextWindowX + 2 + 7, lineY,
+						StyleBG), '   Use            to view text,');
+				VideoWriteText(StyleXOff + 7, lineY,
 					AsColor(XDat.Params[THEME_START + 1],
-						XDat.Params[THEME_START]), #24' '#25', Enter');
+						StyleBG), #24' '#25', Enter');
 			end;
 		end;
 	end;
@@ -290,11 +364,17 @@ procedure TextWindowDraw(var state: TTextWindowState; withoutFormatting, viewing
 	var
 		i: integer;
 	begin
-		for i := 0 to (TextWindowHeight - 4) do
-			TextWindowDrawLine(state, state.LinePos - (TextWindowHeight div 2) + i + 2,
-				withoutFormatting, viewingFile);
-		TextWindowDrawTitle(AsColor(XDat.Params[THEME_START + 2],
-			XDat.Params[THEME_START]), state.Title);
+		if XDat.Params[31] <= 0 then begin
+			for i := 0 to (XDat.Params[30] - 4) do
+				TextWindowDrawLine(state, state.LinePos - (XDat.Params[30] div 2) + i + 2,
+					withoutFormatting, viewingFile);
+			TextWindowDrawTitle(AsColor(XDat.Params[THEME_START + 2],
+				XDat.Params[THEME_START]), state.Title);
+		end else begin
+			for i := 0 to (XDat.Params[30] - 1) do
+				TextWindowDrawLine(state, state.LinePos - (XDat.Params[30] div 2) + i,
+					withoutFormatting, viewingFile);
+		end;
 	end;
 
 procedure TextWindowAppend(var state: TTextWindowState; line: TTextWindowLine);
@@ -396,9 +476,9 @@ procedure TextWindowSelect(var state: TTextWindowState; flags: byte);
 					end;
 				end else begin
 					if InputKeyPressed = KEY_PAGE_UP then begin
-						newLinePos := LinePos - TextWindowHeight + 4;
+						newLinePos := LinePos - XDat.Params[30] + 4;
 					end else if InputKeyPressed = KEY_PAGE_DOWN then begin
-						newLinePos := LinePos + TextWindowHeight - 4;
+						newLinePos := LinePos + XDat.Params[30] - 4;
 					end;
 				end;
 
@@ -538,24 +618,60 @@ procedure TextWindowDisplayFile(filename: TFilenameString; title: TTextWindowLin
 
 procedure TextWindowInit;
 	var
-		i: integer;
+		i, max: integer;
 	begin
-		TextWindowStrInnerEmpty[0] := Chr(TextWindowWidth - 5);
-		TextWindowStrInnerLine[0] := Chr(TextWindowWidth - 5);
-		for i := 1 to (TextWindowWidth - 5) do begin
-			TextWindowStrInnerEmpty[i] := ' ';
-			TextWindowStrInnerLine[i] := #205;
-		end;
-		TextWindowStrTop    := #198#209 + TextWindowStrInnerLine  + #209#181;
-		TextWindowStrBottom := #198#207 + TextWindowStrInnerLine  + #207#181;
-		TextWindowStrSep    :=  ' '#198 + TextWindowStrInnerLine  + #181' ';
-		TextWindowStrText   :=  ' '#179 + TextWindowStrInnerEmpty + #179' ';
-		TextWindowStrInnerArrows := TextWindowStrInnerEmpty;
-		TextWindowStrInnerArrows[1] := #16;
-		TextWindowStrInnerArrows[Length(TextWindowStrInnerArrows)] := #17;
-		TextWindowStrInnerSep := TextWindowStrInnerEmpty;
-		for i := 1 to (TextWindowWidth div 5) do
-			TextWindowStrInnerSep[i * 5 + ((TextWindowWidth mod 5) shr 1)] := #7;
+		if XDat.Params[31] > 4 then XDat.Params[31] := 0;
+		if XDat.Params[31] <= 0 then begin
+			max := XDat.Params[29] - 5;
+			TextWindowStrInnerEmpty[0] := Chr(max);
+			TextWindowStrInnerLine[0] := Chr(max);
+			for i := 1 to max do begin
+				TextWindowStrInnerEmpty[i] := ' ';
+				TextWindowStrInnerLine[i] := #205;
+			end;
+			TextWindowStrTop    := #198#209 + TextWindowStrInnerLine  + #209#181;
+			TextWindowStrBottom := #198#207 + TextWindowStrInnerLine  + #207#181;
+			TextWindowStrSep    :=  ' '#198 + TextWindowStrInnerLine  + #181' ';
+			TextWindowStrText   :=  ' '#179 + TextWindowStrInnerEmpty + #179' ';
+			TextWindowStrInnerArrows := TextWindowStrInnerEmpty;
+			TextWindowStrInnerArrows[1] := #16;
+			TextWindowStrInnerArrows[Length(TextWindowStrInnerArrows)] := #17;
+			TextWindowStrInnerSep := TextWindowStrInnerEmpty;
+		end else begin
+			max := XDat.Params[29] + 1;
+			TextWindowStrInnerEmpty[0] := Chr(max);
+			TextWindowStrTop[0] := Chr(max);
+			TextWindowStrBottom[0] := Chr(max);
+			for i := 3 to (max - 2) do begin
+				TextWindowStrInnerEmpty[i] := ' ';
+				TextWindowStrTop[i] := #223;
+				TextWindowStrBottom[i] := #220;
+			end;
+			TextWindowStrTop[1] := #220;
+			TextWindowStrTop[2] := #220;
+			TextWindowStrTop[max - 1] := #220;
+			TextWindowStrTop[max] := #220;
+			TextWindowStrBottom[1] := #223;
+			TextWindowStrBottom[2] := #223;
+			TextWindowStrBottom[max - 1] := #223;
+			TextWindowStrBottom[max] := #223;
+			TextWindowStrInnerEmpty[1] := #221;
+			TextWindowStrInnerEmpty[2] := #32;
+			TextWindowStrInnerEmpty[max - 1] := #32;
+			TextWindowStrInnerEmpty[max] := #222;
+			TextWindowStrSep := TextWindowStrInnerEmpty;
+			TextWindowStrText := TextWindowStrInnerEmpty;
+			TextWindowStrInnerArrows := TextWindowStrInnerEmpty;
+			TextWindowStrInnerSep := TextWindowStrInnerEmpty;
+			case XDat.Params[31] of
+				1: TextWindowStrTop[1] := #219;
+				2: TextWindowStrTop[max] := #219;
+				3: TextWindowStrBottom[1] := #219;
+				4: TextWindowStrBottom[max] := #219;
+			end;
+		end;		
+		for i := 1 to (max div 5) do
+			TextWindowStrInnerSep[i * 5 + ((max mod 5) shr 1)] := #7;
 	end;
 
 begin

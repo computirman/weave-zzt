@@ -1037,6 +1037,9 @@ In addition to game data that can be changed in the form of counters, some count
    - In functions, the value passed into the function using #RUNWITH. Outside of functions, undefined.
  * Random <low> <high>
    - A random value between <low> and <high>.
+ * Mid <low> <high>
+   - The value midway between <low> and <high>.
+      - If two numbers share the middle, picks one randomly.
  * True
    - Always 1.
  * False
@@ -1427,6 +1430,21 @@ One final category relates to all of the colors that make up ZZT's UI elements:
  * theme.blinking
     - This toggles the game's display between Blinking Colors (128-255 blink) and High-Intensity Backgrounds (128-255 don't blink and have bright backgrounds)
     - Defaults to True, whith colors 128-255 as blinking colors.
+ * theme.textx
+    - The x value of the top left corner of the text scroll. Defaults to 5.
+ * theme.texty
+    - The y value of the top left corner of the text scroll. Defaults to 3.
+ * theme.textw
+    - The width of the text scroll. Defaults to 50.
+ * theme.texth
+    - The number of visible columns of text in the text scroll, minus the header. Defaults to 18.
+ * theme.textstyle
+    - The type of text scroll provided:
+       - Type 0: The vanilla ZZT scroll.
+       - Type 1: Speech bubble with top left origin.
+       - Type 2: Speech bubble with top right origin.
+       - Type 3: Speech bubble with bottom left origin.
+       - Type 4: Speech bubble with bottom right origin.
 
  * pal.<color>
     - Default palette values can be defined in the .CFG file.

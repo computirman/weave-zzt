@@ -60,7 +60,7 @@ interface
 		CONFIG_FILE_COUNT = 88;
 		THEME_START = 13;
 		THEME_BLINK = 20;
-		PALETTE_START = 27;
+		PALETTE_START = 32;
 		PARAM_FILE_COUNT = PALETTE_START + 47;
 		CUSTOM_KEY_COUNT = 24;
 		CUSTOM_COUNTER_OFFSET = CUSTOM_KEY_COUNT + 1;
@@ -213,6 +213,7 @@ interface
 			UpdateBoard: boolean;
 			UpdateSidebar: boolean;
 			UpdateTheme: boolean;
+			UpdateTextBox: boolean;
 		end;
 		THighScoreList = array[1 .. 30] of THighScoreEntry;
 		TCustomCounterList = array[1 .. CUSTOM_COUNTER_COUNT] of TString20;

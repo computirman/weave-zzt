@@ -204,6 +204,11 @@ function ParamConfigs(i: integer): string;
 			24: ParamConfigs := 'OTHER.TEXTWINDOW';
 			25: ParamConfigs := 'OTHER.STRICTARRAY';
 			26: ParamConfigs := 'OTHER.SOFTSHOVE';
+			27: ParamConfigs := 'THEME.TEXTX';
+			28: ParamConfigs := 'THEME.TEXTY';
+			29: ParamConfigs := 'THEME.TEXTW';
+			30: ParamConfigs := 'THEME.TEXTH';
+			31: ParamConfigs := 'THEME.TEXTSTYLE';
 		else ParamConfigs := '_nil' end;
 	end;
 
@@ -285,19 +290,21 @@ function DefaultParamList(i: integer): integer;
 				29,31,34,35,36,39,41,42,43,45,46,47: DefaultParamList := 63;
 			else DefaultParamList := -32767 end;
 		end else case i of
-				1,9,11,16,25,26: DefaultParamList := 0;
+				1,9,11,16,25,26,31: DefaultParamList := 0;
 				2: DefaultParamList := 10;
 				3,6,12,13,20,23,24: DefaultParamList := 1;
 				4,7: DefaultParamList := 2;
-				5,8: DefaultParamList := 50;
+				5,8,29: DefaultParamList := 50;
 				10: DefaultParamList := 33;
 				14: DefaultParamList := 15;
 				15: DefaultParamList := 14;
 				17: DefaultParamList := 7;
-				18: DefaultParamList := 3;
+				18,28: DefaultParamList := 3;
 				19: DefaultParamList := 12;
 				21: DefaultParamList := -1;
 				22: DefaultParamList := 30;
+				27: DefaultParamList := 5;
+				30: DefaultParamList := 18;
 			else DefaultParamList := -32767 end;
 	end;
 
@@ -1965,12 +1972,12 @@ procedure PopupPromptString(question: string; var buffer: TString50);
 		VideoWriteText(3, 21, $4F, TextWindowStrText);
 		VideoWriteText(3, 22, $4F, TextWindowStrText);
 		VideoWriteText(3, 23, $4F, TextWindowStrBottom);
-		VideoWriteText(4 + (TextWindowWidth - Length(question)) div 2, 19, $4F, question);
+		VideoWriteText(4 + (50 - Length(question)) div 2, 19, $4F, question);
 		buffer := '';
-		PromptString(10, 22, $4F, $4E, TextWindowWidth - 16, PROMPT_ANY, buffer);
-		for y := 18 to 23 do
-			for x := 3 to (TextWindowWidth + 3) do
-				BoardDrawTile(x + 1, y + 1);
+		PromptString(10, 22, $4F, $4E, 34, PROMPT_ANY, buffer);
+		for y := 19 to 24 do
+			for x := 4 to 54 do
+				BoardDrawTile(x, y);
 	end;
 
 function Signum(val: integer): integer;
@@ -2126,8 +2133,8 @@ procedure DisplayMessage(time: integer; message: string);
 						or (StepY > 0)
 					then
 						StepY := 0;
-					if (StepX < -25)
-						or (StepX > 25)
+					if (StepX < -48)
+						or (StepX > 48)
 					then
 						StepX := 0;
 					if Length(Board.Info.Message) > Length(message) then begin
@@ -2666,7 +2673,8 @@ procedure GameDebugPrompt;
 				Board.Tiles[Board.Stats[0].X + NeighborDeltaX[i]][Board.Stats[0].Y + NeighborDeltaY[i]].Element := E_EMPTY;
 				BoardDrawTile(Board.Stats[0].X + NeighborDeltaX[i], Board.Stats[0].Y + NeighborDeltaY[i]);
 			end;
-		end;
+		end else
+			if OopSend(0, input, false) then begin end;
 
 		SoundQueue(10, SoundParse(XDat.Configs[59])); {Cheat sound}
 		SidebarClearLine(4);

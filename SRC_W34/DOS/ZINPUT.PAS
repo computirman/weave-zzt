@@ -318,8 +318,8 @@ procedure InputUpdate;
 			regs.AX := $03;
 			Intr($33, regs);
 
-			RMouseX := (regs.CX div 8) + 1;
-			RMouseY := (regs.DX div 8) + 1;
+			RMouseX := regs.CX shr 3;
+			RMouseY := regs.DX shr 3;
 			if RMouseX > 60 then RMouseX := 60;
 			if RMouseX < 1 then RMouseX := 1;
 			if RMouseY > 25 then RMouseY := 25;
