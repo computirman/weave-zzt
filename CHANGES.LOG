@@ -8,6 +8,8 @@
     - Note: this behavior is inherited to the slime's children.
     - Note: if this value is set to E_EMPTY, it will pass through the default value in the element table.
  * Experiment: the monitor.char element attribute, when modified, spawns an active mouse cursor on screen. Clearing the attribute causes the cursor to vanish.
+ * Experiment: theme.textx, theme.texty, theme.textw, theme.texth, and theme.textstyle manipulate ZZT's text scroll.
+ * Added: similar to RANDOM <#> <#>, MID <#> <#> always chooses the midway point between the first and second values.
 
 9/24/2026: Weave 4.1.1
  * Fixed: Disabling sound caused #fgplay statements to stall the object permanently.
