@@ -77,7 +77,11 @@ These configuration values can be used to alter the standard behavior of ZZT. Al
 
     sidebar.13.counter = [38," Fishes:"]
 
-The ".13" in the above entry refers to line 13, where the counter is displayed. (This places it directly below the entry for "Keys".) The 38 in the above entry refers to the element # for sharks. For a complete listing of element #s, see part 7 of this document, under the section "Internal Counters: Elements".
+    - The ".13" in the above entry refers to line 13, where the counter is displayed.
+    - This places it directly below the entry for "Keys".
+    - The 38 in the above entry refers to the element # for sharks.
+    - For a complete listing of element #s, see part 7 of this document, under the section "Internal Counters: Elements".
+    - This content can be changed in-game with a `#set` command, e.g. `#set sidebar.13.counter [38,"  Ducks:"]`
 
 == OTHER FILES ==
 
